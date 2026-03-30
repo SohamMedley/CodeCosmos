@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RecoverAI | Liquid Glass Edition</title>
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@900,700,500,300,400&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body id="appBody" class="light-theme">
+
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div id="loginScreen" class="login-container liquid-glass active-screen">
+    <div class="logo-area" style="justify-content: center; margin-bottom: 24px;">
+      <i class="ph-duotone ph-heartbeat glow-icon"></i>
+      <h2>RecoverAI</h2>
+    </div>
+    <p style="text-align: center; color: var(--text-muted); margin-bottom: 30px; font-weight: 500;">Enter your Access ID</p>
+    <div class="input-group">
+      <input type="text" id="loginId" class="form-input liquid-input" placeholder="e.g., SM012 or ADMIN" onkeypress="handleEnter(event)">
+      <button class="btn primary liquid-btn hover-spring" onclick="login()" style="width: 100%; justify-content: center; margin-top: 20px;">
+        Authenticate <i class="ph-bold ph-arrow-right"></i>
+      </button>
+    </div>
+    <div class="demo-ids">
+      Demo IDs: SM012, SD155, SD003, VJ004, ADMIN
+    </div>
+  </div>
+
+  <div id="patientApp" class="app-container">
+    <aside class="sidebar liquid-glass">
+      <div class="logo-area">
+        <i class="ph-duotone ph-heartbeat"></i>
+        <h2>RecoverAI</h2>
+      </div>
+      <div class="patient-profile liquid-card">
+        <div class="avatar"><i class="ph-duotone ph-user"></i></div>
+        <div>
+          <h4 id="sidebarName">Patient Name</h4>
+          <small id="sidebarId" style="color: var(--primary); font-weight: 700;">ID: ---</small>
+        </div>
+      </div>
+      <nav class="pill-nav">
+        <button class="nav-btn active" onclick="switchTab('dashboard', this)"><i class="ph-duotone ph-squares-four"></i> <span>My Plan</span></button>
+        <button class="nav-btn" onclick="switchTab('symptoms', this)"><i class="ph-duotone ph-thermometer-hot"></i> <span>Symptoms</span></button>
+        <button class="nav-btn" onclick="switchTab('scanner', this)"><i class="ph-duotone ph-scan"></i> <span>AI Scanner</span></button>
+        <button class="nav-btn text-danger" onclick="logout()" style="margin-top: auto;"><i class="ph-duotone ph-sign-out"></i> <span>Disconnect</span></button>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="top-header liquid-glass slim">
+        <div>
+          <h1 id="greeting">Hello, Patient</h1>
+          <p class="subtitle">Your intelligent recovery journey</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn secondary liquid-btn hover-spring" onclick="readSchedule()"><i class="ph-duotone ph-speaker-high"></i></button>
+          <div class="alert-badge liquid-card" id="globalAlert">
+            <i class="ph-fill ph-bell"></i> <span id="alertText" style="font-weight: 600;">All clear</span>
+          </div>
+        </div>
+      </header>
+
+      <section id="dashboardView" class="view-section active">
+        <div class="bento-grid">
+          <div class="liquid-glass span-2 hover-float bento-card">
+            <div class="card-header">
+              <h3><i class="ph-duotone ph-trend-up"></i> Adherence Ring</h3>
+              <span id="progressText" class="badge liquid-badge">0%</span>
+            </div>
+            <div class="progress-track liquid-track">
+              <div id="progressFill" class="progress-fill"></div>
+            </div>
+          </div>
+          <div class="liquid-glass list-card hover-float bento-card">
+            <div class="card-header">
+              <h3><i class="ph-duotone ph-pill"></i> Prescriptions</h3>
+              <span id="medCount" class="badge liquid-badge">0 Left</span>
+            </div>
+            <ul id="medItems" class="task-list"></ul>
+          </div>
+          <div class="liquid-glass list-card hover-float bento-card">
+            <div class="card-header">
+              <h3><i class="ph-duotone ph-clipboard-text"></i> Daily Directives</h3>
+            </div>
+            <ul id="planList" class="task-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="symptomsView" class="view-section">
+        <div class="liquid-glass hover-float bento-card">
+          <div class="card-header" style="margin-bottom: 5px;">
+             <h2><i class="ph-duotone ph-activity"></i> Log Vitals & Symptoms</h2>
+          </div>
+          <p style="margin-bottom: 25px; color: var(--text-muted); font-weight: 500;">Live sync with your care provider.</p>
+          <div class="symptom-form">
+            <div class="liquid-select-wrapper">
+              <select id="symptomSelect" class="custom-select liquid-input">
+                <option value="Pain">Pain Level</option>
+                <option value="Nausea">Nausea</option>
+                <option value="Fever">Fever</option>
+                <option value="Dizziness">Dizziness</option>
+              </select>
+            </div>
+            <div class="liquid-select-wrapper">
+              <select id="severitySelect" class="custom-select liquid-input">
+                <option value="Low">Severity: Low</option>
+                <option value="Medium">Severity: Medium</option>
+                <option value="High">Severity: High</option>
+              </select>
+            </div>
+            <button class="btn primary liquid-btn hover-spring" onclick="logSymptom()" style="white-space: nowrap;">Broadcast</button>
+          </div>
+          <ul id="symptomList" class="task-list"></ul>
+        </div>
+      </section>
+
+      <section id="scannerView" class="view-section">
+        <div class="liquid-glass scanner-container hover-float bento-card">
+          <div class="scanner-header">
+            <h2><i class="ph-duotone ph-camera-plus"></i> Vision Verification</h2>
+            <p style="color: var(--text-muted); font-weight: 500;">Hold medication up to the lens for AI analysis.</p>
+          </div>
+          <div class="video-wrapper liquid-card">
+            <video id="camera" autoplay playsinline></video>
+            <div class="scanner-overlay"><i class="ph-thin ph-corners-out"></i></div>
+          </div>
+          <div class="scanner-controls">
+            <button class="btn primary liquid-btn hover-spring" onclick="startCamera()"><i class="ph-bold ph-video-camera"></i> Initialize Lens</button>
+            <button class="btn secondary liquid-btn hover-spring" onclick="detectMedicine()"><i class="ph-bold ph-aperture"></i> Analyze</button>
+          </div>
+          <div id="medicineDetails" class="scan-results liquid-card" style="display: none;"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="adminApp" class="app-container admin-layout">
+    <aside class="sidebar liquid-glass">
+      <div class="logo-area">
+        <i class="ph-duotone ph-heartbeat"></i>
+        <h2>CarePortal</h2>
+      </div>
+      <nav class="pill-nav" style="margin-top: 30px;">
+        <button class="nav-btn active"><i class="ph-duotone ph-users-three"></i> <span>Global Roster</span></button>
+        <button class="nav-btn text-danger" onclick="logout()" style="margin-top: auto;"><i class="ph-duotone ph-sign-out"></i> <span>Disconnect</span></button>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="top-header liquid-glass slim">
+        <div>
+          <h1>Provider Terminal</h1>
+          <p class="subtitle">Remote Telemetry Overview</p>
+        </div>
+        <button class="btn primary liquid-btn hover-spring" onclick="renderAdminGrid()"><i class="ph-bold ph-arrows-clockwise"></i> <span>Sync Data</span></button>
+      </header>
+
+      <section class="admin-grid" id="adminPatientGrid">
+        </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
